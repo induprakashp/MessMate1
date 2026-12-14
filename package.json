@@ -1,0 +1,14 @@
+{
+  "name": "messmate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MessMate - Student-Driven Hostel Food Quality Monitoring Platform",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "test:server": "npm --prefix server test",
+    "build:client": "npm --prefix client run build",
+    "dev:demo": "node dev-demo.js",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev"
+  }
+}
