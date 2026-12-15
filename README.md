@@ -119,7 +119,29 @@ npm test
 
 ## Production Deployment Checklist
 
-1. **Database:** Provision MongoDB Atlas and set `MONGODB_URI`.
-2. **Image Storage:** Create a Cloudinary account and set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
-3. **Backend (`server/`):** Deploy to Render / Railway / Fly.io with `NODE_ENV=production`, strong `JWT_SECRET`, `CLIENT_URL=https://<your-frontend-domain>`, and run `npm run create-admin` once to create the initial management user.
-4. **Frontend (`client/`):** Deploy to Vercel or Netlify with `VITE_API_URL=https://<your-backend-domain>/api` and `VITE_SERVER_URL=https://<your-backend-domain>`. Add an SPA rewrite rule so all routes resolve to `index.html`.
+### Render backend
+
+1. Create a MongoDB Atlas database user and configure the Atlas IP access list so the Render service can connect. Keep the Atlas connection string private.
+2. Create a Render **Web Service** from this repository with:
+   - Root Directory: `server`
+   - Build Command: `npm ci`
+   - Start Command: `npm start`
+3. Add these variables in the Render dashboard; do not commit real values:
+   - `JWT_SECRET`: generate a strong random secret.
+   - `MONGODB_URI`: the Atlas connection string.
+   - `CLIENT_URL`: the exact HTTPS origin of the production frontend.
+   - `CORS_ALLOWED_ORIGINS`: optional comma-separated additional frontend origins.
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`: required for production image uploads.
+   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`: required for password-reset email delivery.
+
+Render supplies `NODE_ENV=production` and `PORT` for a Node web service. `JWT_EXPIRES_IN` is optional and defaults to `7d`. Set `CLIENT_URL` and CORS origins to real deployed domains, without paths or trailing slashes.
+
+After deployment, check `/api/health`. Run `npm run create-admin` once with secure `ADMIN_EMAIL` and `ADMIN_PASSWORD` values to create the first management account, then remove those one-time variables from the service settings. **Do not run `npm run seed` against production; it inserts demo accounts and data.**
+
+### Vercel frontend
+
+1. Create a Vercel project from this repository with Root Directory `client`, Build Command `npm run build`, and Output Directory `dist`.
+2. Set `VITE_API_URL` to the Render API base URL ending in `/api`, and `VITE_SERVER_URL` to the Render service URL. These are build-time variables; redeploy the frontend after setting or changing them.
+3. The included `client/vercel.json` rewrites frontend routes to `index.html`. Add the production frontend origin to Render's `CLIENT_URL`; list any additional exact origins in `CORS_ALLOWED_ORIGINS`.
+
+The server accepts configured production origins only; localhost origins are enabled only outside production. Keep `.env` files and all real credentials out of GitHub.

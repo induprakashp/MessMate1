@@ -43,7 +43,7 @@ const markAsRead = asyncHandler(async (req, res, next) => {
   const notification = await Notification.findOneAndUpdate(
     { _id: req.params.id, recipientId: req.user._id },
     { $set: { isRead: true } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!notification) {

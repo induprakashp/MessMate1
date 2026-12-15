@@ -15,6 +15,10 @@ function daysAgoUtc(days) {
 }
 
 async function seedDatabase() {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Refusing to seed demo data in production.');
+  }
+
   await connectDB();
 
   const adminEmail = (process.env.ADMIN_EMAIL || 'admin@messmate.edu').toLowerCase();

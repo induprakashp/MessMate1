@@ -23,7 +23,9 @@ const configuredClientOrigins = [
   .map((origin) => origin.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
-const localDevelopmentOrigins = ['http://localhost:5173', 'http://localhost:5174'];
+const localDevelopmentOrigins = isProd
+  ? []
+  : ['http://localhost:5173', 'http://localhost:5174'];
 const clientOrigins = [...new Set([...configuredClientOrigins, ...localDevelopmentOrigins])];
 
 module.exports = {
